@@ -1,0 +1,5 @@
+/spider_data
+/spider_data.*
+/__MACOSX
+/test-suite-sql-eval
+*.txt
