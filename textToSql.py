@@ -15,7 +15,7 @@ import re
 import time
 
 OLLAMA_URL = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-MODEL = os.environ.get("MODEL", "qwen2.5-coder:7b")
+MODEL = os.environ.get("MODEL", "qwen2.5-coder:3b")
 SPIDER = Path(os.environ.get("SPIDER_DIR", Path.home() / "capstone/spider_data"))
 EMBEDDING_MODEL = os.environ.get("EMBED_MODEL", "nomic-embed-text")
 
@@ -266,7 +266,7 @@ def main():
 
                                 few_shot = " ".join(few_shot.split()) or "SELECT 1"
 
-                                times["few"] = time.perf_counter() - start
+                                times["few"] += time.perf_counter() - start
 
                                 f.write(few_shot + "\n")
 
@@ -280,7 +280,7 @@ def main():
 
                                 qa = " ".join(qa.split()) or "SELECT 1"
 
-                                times["quest"] = time.perf_counter() - start
+                                times["quest"] += time.perf_counter() - start
 
                                 q.write(qa + "\n")
 
@@ -294,7 +294,7 @@ def main():
 
                                 ma = " ".join(ma.split()) or "SELECT 1"
 
-                                times["masked"] = time.perf_counter() - start
+                                times["masked"] += time.perf_counter() - start
 
                                 m.write(ma + "\n")
 
@@ -327,7 +327,7 @@ def main():
 
                                 ts = " ".join(ts.split()) or "SELECT 1"
 
-                                times["skeleton"] = time.perf_counter() - start
+                                times["skeleton"] += time.perf_counter() - start
 
                                 s.write(ts + "\n")
 
@@ -336,11 +336,11 @@ def main():
                                 if (i + 1) % 50 == 0:
                                     print(f"{i + 1}/{len(dev)} done, backfills so far: {two_skeleton_fail}", flush=True)
 
-        for namem, total in times.items():
-            print(f"{name}: {total:.1f}s total, {total / len(dev):.2f}s per question")
+    with open("times.txt", "w") as t:
+        for name, total in times.items():
+            t.write(f"{name}: {total:.1f}s total, {total / len(dev):.2f}s per question\n")
 
-        print(two_skeleton_fail)
-        print("percent: ", two_skeleton_fail / len(dev))
+        t.write(f"two_skeleton backfills: {two_skeleton_fail}/{len(dev)} ({two_skeleton_fail / len(dev):.1%})\n")
 
 if __name__ == "__main__":
     main()
